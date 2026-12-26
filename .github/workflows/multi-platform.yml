@@ -1,51 +1,34 @@
-
-name: Build ZepyroGDHack
+name: Build Auto-GD
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - "**"
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        config:
+        include:
           - name: Windows
             os: windows-latest
-
-          - name: Android32
-            os: ubuntu-latest
-            target: Android32
-
+            target: Win64
           - name: Android64
             os: ubuntu-latest
             target: Android64
-
-    name: ${{ matrix.config.name }}
-    runs-on: ${{ matrix.config.os }}
-
+          - name: Android32
+            os: ubuntu-latest
+            target: Android32
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Build ZepyroGDHack
-        uses: geode-sdk/build-geode-mod@main
+      - uses: actions/checkout@v4
+      - uses: geode-sdk/build-geode-mod@main
         with:
-          combine: true
-          target: ${{ matrix.config.target }}
-
-  package:
-    name: Package builds
-    runs-on: ubuntu-latest
-    needs: ['build']
-
-    steps:
-      - uses: geode-sdk/build-geode-mod/combine@main
-        id: build
-
-      - uses: actions/upload-artifact@v7
+          sdk: "6.2.0"
+          target: ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
         with:
-          name: ZepyroGDHack
-          path: ${{ steps.build.outputs.build-output }}
+          name: Auto-GD-${{ matrix.name }}
+          path: build/*.geode
