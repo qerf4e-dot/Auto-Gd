@@ -219,3 +219,4 @@ class $modify(SmoothAutoBeatLayer, PlayLayer) {
         m_fields->m_tick++;
     }
 };
+
